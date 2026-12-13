@@ -1,0 +1,101 @@
+player_id,player_name,home_club,last_match_before,return_match,gap_days,missed_club_matches,verified,source_url,note
+toma-akino-taufa,Toma'Akino TAUFA,Grenoble,2021-09-03,2021-10-22,49.0,5.0,unknown,,"No injury report found (Grenoble, Pro D2 2021)"
+antoine-aucagne,Antoine AUCAGNE,Perpignan,2026-04-25,2026-09-05,133.0,5.0,unknown,https://www.rugbypass.com/news/top-14-tedder-blesse-a-lepaule-lhecatombe-continue-a-perpignan/,"Back problem mentioned, date not confirmed"
+joris-segonds,Joris SEGONDS,Bayonne,2026-06-06,2026-09-26,112.0,3.0,injury,https://www.rugbypass.com/news/plusieurs-blesses-avant-pau-et-une-premiere-piste-de-recrutement-en-9-pour-bayonne/,"Ankle injury, ruled out at the start of 2026/27"
+romain-buros,Romain BUROS,Bordeaux,2020-01-04,2020-02-22,49.0,4.0,unknown,,Nothing found for Jan-Feb 2020
+jonny-gray,Jonny GRAY,Bordeaux,2024-09-14,2024-10-12,28.0,3.0,unknown,,Nothing found; joined UBB in summer 2024
+ugo-boniface,Ugo BONIFACE,Bayonne,2019-12-01,2020-01-04,34.0,4.0,not_injury,https://www.espn.com.au/rugby/commentary/_/gameId/295078/league/270559,ESPN match sheets: came off the bench on 22/12/2019 and 28/12/2019. Matches missing from all.rugby
+benjamin-bertrand,Benjamin BERTRAND,Toulouse,2026-02-15,2026-04-26,70.0,6.0,unknown,https://le10sport.com/rugby/rugby-top-14-nouveau-coup-dur-un-autre-forfait-est-annonce-au-stade-toulousain-783655,"Meniscus injury reported, but for the play-offs, not for Feb-Apr 2026"
+romain-buros,Romain BUROS,Bordeaux,2018-10-20,2018-12-02,43.0,3.0,unknown,,Nothing found for Oct-Dec 2018
+theo-ntamack,Théo NTAMACK,Toulouse,2024-02-17,2024-03-24,36.0,3.0,unknown,,Nothing found for Feb-Mar 2024
+beno--obano-,Beno OBANO,Bath,2026-04-10,2026-05-10,30.0,3.0,unknown,https://www.rugbypass.com/news/blow-for-bath-as-ben-spencer-is-ruled-out-for-start-of-season/,"Hamstring strain on England duty mentioned, timing unclear"
+thomas-ceyte,Thomas CEYTE,Bayonne,2024-02-17,2024-04-06,49.0,5.0,not_injury,https://africa.espn.com/rugby/commentary/_/gameId/597852/league/270559,ESPN match sheet: started and scored on 02/03/2024 against Lyon. Match missing from all.rugby
+feibyan-cornell-tukino,Feibyan TUKINO,Castres,2022-04-15,2023-01-21,281.0,24.0,unknown,,Nothing found for 2022
+pablo-uberti,Pablo UBERTI,Bordeaux,2017-12-15,2018-01-20,36.0,4.0,,,
+fabien-sanconnie,Fabien SANCONNIE,Racing 92,2025-03-01,2025-09-20,203.0,13.0,injury,https://ground.news/article/racing-92-player-injured,Calf injury on 22/03/2025 against Clermont; that match is missing from all.rugby
+alexandre-fischer,Alexandre FISCHER,Clermont,2021-10-16,2022-01-01,77.0,6.0,unknown,,Nothing found for Oct-Dec 2021
+jake-mcintyre,Jake MCINTYRE,Perpignan,2026-06-14,2026-10-16,124.0,6.0,unknown,https://www.rugbypass.com/news/top-14-tedder-blesse-a-lepaule-lhecatombe-continue-a-perpignan/,"Several injuries reported (pectoral, ACL) but dates inconsistent or unclear"
+alexandre-fischer,Alexandre FISCHER,Clermont,2022-04-30,2022-09-18,141.0,4.0,,,
+sipili-falatea,Sipili FALATEA,Bordeaux,2023-08-05,2023-09-14,40.0,3.0,not_injury,https://le10sport.com/rugby/xv-de-france/xv-de-france-enorme-coup-dur-pour-galthie-650644,"In the France squad for the 2023 World Cup: absence due to selection, not injury"
+jaco-van-tonder,Jaco VAN TONDER,Perpignan,2025-10-11,2025-11-22,42.0,3.0,unknown,https://rugbypass.com/fr/news/perpignan-va-devoir-faire-sans-ses-blesses-pendant-plusieurs-mois,"Knee injury reported in 2024, nothing for Oct-Nov 2025"
+nicolas-depoortere,Nicolas DEPOORTÈRE,Bordeaux,2023-08-26,2023-11-19,85.0,4.0,unknown,,"Orbital fracture reported in Oct 2024, nothing for 2023"
+ewan-richards,Ewan RICHARDS,Bath,2024-11-09,2024-12-15,36.0,3.0,unknown,,Nothing found; young player (PREM Cup)
+hugo-reus,Hugo REUS,La Rochelle,2023-02-24,2023-04-01,36.0,3.0,not_injury,https://en.wikipedia.org/wiki/Hugo_Reus,"With France U20 (2023 Six Nations), then professional debut on 25/03/2023, match missing from all.rugby"
+blair-kinghorn,Blair KINGHORN,Toulouse,2024-05-25,2024-06-28,34.0,3.0,not_injury,https://www.scotsman.com/sport/rugby-union/blair-kinghorns-magnificent-first-season-in-french-rugby-goes-on-as-toulouse-stand-on-cusp-of-double-4675743,Played the semi-final on 21/06/2024 (missing from all.rugby); rested after the European final
+baptiste-germain,Baptiste GERMAIN,Bordeaux,2019-02-22,2019-12-14,295.0,15.0,,,
+baptiste-germain,Baptiste GERMAIN,Toulouse,2023-12-30,2024-02-03,35.0,4.0,unknown,,Nothing found for Jan 2024
+arthur-iturria,Arthur ITURRIA,Bayonne,2025-10-05,2025-11-29,55.0,5.0,injury,https://www.rugbypass.com/news/top-14-lequipe-de-bayonne-decimee-avant-de-recevoir-clermont/,Left injured against Pau on 11/10/2025; that match is missing from all.rugby
+antoine-dupont,Antoine DUPONT,Castres,2015-12-12,2016-03-26,105.0,10.0,unknown,,Nothing found for 2015/16 (Castres)
+thomas-acquier,Thomas ACQUIER,Brive,2021-11-27,2022-01-29,63.0,5.0,,,
+romain-buros,Romain BUROS,Bordeaux,2019-04-06,2019-05-19,43.0,3.0,,,
+malachi-hawkes,Malachi HAWKES,Toulouse,2024-03-09,2024-12-22,288.0,27.0,unknown,,"Young prop, no injury report for 2024 (Achilles injury later)"
+peato-mauvaka,Péato MAUVAKA,Toulouse,2018-03-11,2018-10-27,230.0,16.0,unknown,,Nothing found for 2018
+pablo-uberti,Pablo UBERTI,Bordeaux,2026-01-03,2026-01-31,28.0,3.0,,,
+xan-mousques,Xan MOUSQUÈS,Bayonne,2024-09-14,2024-10-26,42.0,5.0,unknown,https://africa.espn.com/rugby/commentary/_/gameId/599616/league/270559,"Young player (19), rarely used; no injury reported"
+adrien-drault,Adrien DRAULT,Bordeaux,2025-09-14,2025-10-18,34.0,4.0,unknown,,Nothing found; young player
+tom-spring,Tom SPRING,Bayonne,2023-11-11,2023-12-15,34.0,4.0,,,
+arnaud-erbinartegaray,Arnaud ERBINARTEGARAY,Bayonne,2023-09-02,2023-12-09,98.0,6.0,unknown,,"Injury reported in 2026, nothing for 2023"
+alivereti-raka,Alivereti RAKA,Clermont,2020-02-22,2020-12-06,288.0,10.0,unknown,,Covid period (season stopped in March 2020)
+joris-jurand,Joris JURAND,Brive,2019-08-24,2019-09-28,35.0,3.0,,,
+vinaya-habosi,Vinaya HABOSI,Racing 92,2022-11-12,2023-02-25,105.0,12.0,not_injury,https://www.fbcnews.com.fj/?p=517429,"Transfer: left Fijian Drua, Racing 92 debut on 25/02/2023"
+chris-gabriel,Chris GABRIEL,Nevers,2026-01-30,2026-03-27,56.0,3.0,,,
+patrick-sobela,Patrick SOBÉLA,Lyon,2020-10-24,2021-01-06,74.0,4.0,,,
+quentin-bethune,Quentin BÉTHUNE,Agen,2018-11-10,2019-02-23,105.0,11.0,,,
+wame-naituvi,Wame NAITUVI,Mont-de-Marsan,2021-12-16,2022-01-28,43.0,3.0,,,
+noe-della-schiava,Noé DELLA SCHIAVA,La Rochelle,2022-10-23,2023-05-13,202.0,19.0,unknown,,Nothing found for 2022-23
+juan-schoeman,Juan SCHOEMAN,Sharks,2019-04-19,2019-05-25,36.0,3.0,,,
+tiaan-jacobs,Tiaan JACOBS,Bordeaux,2024-06-29,2025-03-01,245.0,21.0,unknown,,Nothing found; young player from Biarritz
+peato-mauvaka,Péato MAUVAKA,Toulouse,2022-09-17,2022-10-15,28.0,3.0,,,
+ugo-seunes,Ugo SEUNES,Racing 92,2025-11-22,2025-12-20,28.0,3.0,,,
+rodrigue-neti,Rodrigue NETI,Toulouse,2017-12-16,2018-01-20,35.0,4.0,,,
+wilfried-hulleu,Wilfried HULLEU,Grenoble,2023-04-28,2023-09-13,138.0,8.0,,,
+cheikh-tiberghien,Cheikh TIBERGHIEN,Clermont,2022-09-03,2022-10-08,35.0,4.0,,,
+giorgi-dzmanashvili,Giorgi DZMANASHVILI,Clermont,2026-05-16,2026-09-12,119.0,3.0,,,
+bruce-devaux,Bruce DEVAUX,Perpignan,2025-01-11,2025-03-29,77.0,6.0,,,
+will-stuart,Will STUART,Bath,2020-12-12,2021-02-06,56.0,3.0,,,
+sacha-lotrian,Sacha LOTRIAN,Clermont,2025-10-04,2025-11-01,28.0,3.0,,,
+cameron-woki,Cameron WOKI,Bordeaux,2026-02-14,2026-04-05,50.0,3.0,not_injury,https://www.rugbypass.com/news/cameron-woki-called-up-by-france-as-injury-cover,Called up to the France squad during the 2026 Six Nations
+teddy-thomas,Teddy THOMAS,Racing 92,2017-12-09,2018-01-14,36.0,4.0,,,
+nelson-epee,Nelson ÉPÉE,Toulouse,2022-06-17,2022-11-05,141.0,9.0,,,
+arthur-cordwell,Arthur CORDWELL,Bath,2025-03-16,2025-05-10,55.0,7.0,,,
+beno--obano-,Beno OBANO,Bath,2023-12-23,2024-01-21,29.0,3.0,,,
+david-ainu-u,David AINU'U,Toulouse,2021-07-16,2021-10-03,79.0,5.0,,,
+quinn-roux,Quinn ROUX,Bath,2022-04-09,2022-10-01,175.0,4.0,,,
+romain-ntamack,Romain NTAMACK,Toulouse,2022-09-04,2022-11-05,62.0,8.0,unknown,https://dicodusport.fr/blog/stade-toulousain-nouvelles-rassurantes-pour-romain-ntamack-inquietude-pour-francois-cros/,"Ankle sprain on 11/09/2022 (match missing from all.rugby), described as minor; duration unknown"
+thomas-lainaut,Thomas LAINAULT,Grenoble,2024-10-11,2025-01-17,98.0,7.0,,,
+adrien-warion,Adrien WARION,Perpignan,2025-04-19,2025-05-31,42.0,3.0,,,
+alex-burin,Alex BURIN,Agen,2021-03-06,2021-05-15,70.0,5.0,,,
+herschel-jantjies,Herschel JANTJIES,Bayonne,2026-01-17,2026-02-28,42.0,3.0,,,
+gauthier-doubrere,Gauthier DOUBRÈRE,Castres,2026-05-16,2026-10-18,155.0,8.0,,,
+patrick-sobela,Patrick SOBÉLA,Lyon,2022-02-05,2022-04-15,69.0,5.0,,,
+pieter-scholtz,Pieter SCHOLTZ,Bayonne,2023-08-18,2023-11-11,85.0,4.0,,,
+ben-tameifuna,Ben TAMEIFUNA,Bordeaux,2025-06-21,2025-10-25,126.0,8.0,not_injury,https://www.rugbypass.com/news/top-14-bordeaux-begles-pretendant-attitre-affirme-mais-diminue/,Absent at the start of 2025-26 on international duty with Tonga
+josua-tuisova,Josua TUISOVA,Toulon,2019-08-31,2019-10-03,33.0,5.0,,,
+lucas-velarte,Lucas VELARTE,Perpignan,2022-01-01,2022-01-29,28.0,3.0,,,
+jack-willis,Jack WILLIS,Wasps,2021-02-13,2021-07-16,153.0,13.0,,,
+matthis-lebel,Matthis LEBEL,Toulouse,2025-04-20,2025-05-17,27.0,3.0,,,
+vincent-giudicelli,Vincent GIUDICELLI,Montpellier,2019-10-19,2019-12-28,70.0,6.0,,,
+rohan-janse-van-rensburg,Rohan JANSE VAN RENSBURG,Sale,2020-12-19,2021-04-04,106.0,12.0,,,
+brian-alainu-uese,Brian ALAINU'UESE,Toulon,2023-08-18,2023-09-22,35.0,3.0,,,
+feibyan-cornell-tukino,Feibyan TUKINO,Castres,2025-01-19,2025-03-01,41.0,3.0,,,
+geoffrey-palis,Geoffrey PALIS,Castres,2022-09-24,2022-10-22,28.0,3.0,,,
+esteban-capilla,Esteban CAPILLA,Bayonne,2025-05-10,2025-06-20,41.0,4.0,,,
+jonny-gray,Jonny GRAY,Bordeaux,2024-12-14,2025-02-01,49.0,6.0,unknown,https://viralmag.fr/?p=57587,Ankle injury mentioned by an unreliable source (factual errors)
+carlu-sadie,Carlü SADIE,Bordeaux,2025-01-25,2025-09-06,224.0,17.0,unknown,,Nothing found for 2025
+konstantine-mikautadze,Konstantine MIKAUTADZE,Montpellier,2019-03-16,2019-05-04,49.0,3.0,,,
+giovanni-habel-kueffner,Giovanni HABEL-KUEFFNER,Bayonne,2024-10-05,2024-11-03,29.0,3.0,,,
+tristan-tedder,Tristan TEDDER,Perpignan,2025-09-06,2025-10-04,28.0,3.0,,,
+thomas-acquier,Thomas ACQUIER,Brive,2021-03-27,2021-05-29,63.0,4.0,,,
+juan-cruz-mallia,Juan Cruz MALLÍA,Toulouse,2021-09-24,2021-10-23,29.0,4.0,,,
+enzo-forletta,Enzo FORLETTA,Montpellier,2024-03-30,2024-06-01,63.0,5.0,,,
+peniami-nasali-narisia,Peniami Nasali NARISIA,Racing 92,2023-04-22,2023-10-29,190.0,8.0,,,
+lorencio-boyer-gallardo,Lorencio BOYER GALLARDO,Perpignan,2024-07-09,2024-11-23,137.0,9.0,,,
+joel-merkler,Joël MERKLER,Toulouse,2023-03-05,2023-08-18,166.0,11.0,unknown,,"Injuries reported in 2023-24 and 2025, nothing for Mar-Aug 2023"
+boris-palu,Boris PALU,Racing 92,2020-10-24,2020-11-29,36.0,4.0,,,
+damian-penaud,Damian PENAUD,Clermont,2017-12-17,2018-03-10,83.0,8.0,,,
+tiaan-jacobs,Tiaan JACOBS,Bordeaux,2026-04-25,2026-05-31,36.0,4.0,,,
+josh-mcnally,Josh MCNALLY,Bath,2022-02-19,2022-09-10,203.0,11.0,injury,https://therugbypaper.co.uk/latest-news/349387/bath-hit-with-hamstring-injury-to-lock-mcnally,"Significant hamstring injury against Leicester (player then aged 31, consistent with 2021-22)"
+guido-petti,Guido PETTI,Bordeaux,2020-12-11,2021-01-10,30.0,3.0,,,
+wame-naituvi,Wame NAITUVI,Mont-de-Marsan,2022-10-20,2023-04-28,190.0,19.0,,,
+killian-tixeront,Killian TIXERONT,Clermont,2023-04-15,2023-07-10,86.0,4.0,,,
+sipili-falatea,Sipili FALATEA,Clermont,2019-10-20,2019-11-30,41.0,3.0,,,

@@ -1,0 +1,388 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{accentlight}{HTML}{DCEAFB}
+\definecolor{warm}{HTML}{F47230}
+\definecolor{warmlight}{HTML}{FDE6DA}
+\definecolor{aqua}{HTML}{00B894}
+\definecolor{ink}{HTML}{191919}
+\definecolor{ink2}{HTML}{666666}
+\definecolor{rule}{HTML}{D9D9D9}
+
+\sisetup{detect-all, group-minimum-digits=4}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\newcommand{\acwr}{ACWR}
+\newcommand{\keyresult}[1]{%
+  \par\smallskip\noindent
+  \colorbox{accentlight}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #1}}\par\smallskip}
+
+\tikzset{
+  box/.style={draw=accent, fill=accentlight, rounded corners=3pt, align=center,
+              font=\small, minimum height=1.05cm, text width=2.35cm, inner sep=4pt},
+  wbox/.style={box, draw=warm, fill=warmlight},
+  gbox/.style={box, draw=ink2, fill=white},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, ink2},
+  lbl/.style={font=\scriptsize, text=ink2, align=center},
+}
+
+\title{\vspace{-1.2cm}\textbf{Can match sheets predict injuries?}\\[2pt]
+\large Forecasting injury returns of Top~14 rugby players from public appearance data}
+\author{Tristan Bailly\\[2pt]\small Advanced Machine Learning --- DSBA, CentraleSupélec \& ESSEC}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Injury prediction in professional sport usually relies on GPS, wellness and medical data that only clubs can see. We ask a narrower question: \emph{how much injury risk can be read from public match sheets alone?} We scrape the appearance histories of 696 Top~14 players (38{,}177 appearances, 2013--2026) and face a problem before any modelling: there is no injury label. We build one from absences, show that the naive version (a gap of 28+ days) is dominated by off-seasons and international windows, and replace it with a \emph{club-matches-missed} label reconstructed from teammates' fixtures. A manual check of sampled positives shows the label remains noisy (4 of 12 verifiable cases are confirmed injuries). Under a purged rolling-origin evaluation over seven seasons, a gradient-boosted model reaches a PR-AUC of 0.170 against 0.115 for a calendar baseline (lift 1.70 vs.\ 1.15), with a player-bootstrap confidence interval on the difference of $[+0.042, +0.072]$. Ablations show that most of the signal comes from injury history and exposure, not from workload ratios: the \acwr{} effect largely disappears once recent returns from injury are removed. The model is useful only as a ranking tool for a small watch-list (precision 26\% in the top 5\%), not as an individual risk score.
+\end{abstract}
+
+\section{Introduction and research question}
+
+Soft-tissue injuries are a major cost for professional rugby clubs, and the sports-science literature has popularised workload indicators such as the acute:chronic workload ratio (\acwr). Those studies use internal data (GPS distance, session RPE, medical records). Outside a club, the only systematic information is the match sheet: who played, when, for how many minutes, in which competition.
+
+The question of this project is therefore:
+
+\begin{quote}
+\itshape Using only public appearance data, can we rank Top~14 players by their risk of being out injured after their next match, better than a seasonal baseline, and which kinds of information carry that signal?
+\end{quote}
+
+\noindent This framing has three consequences that structure the report.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The target must be built.} Match sheets do not record injuries, only absences. Most of the work (\cref{sec:target}) is about turning absences into a label that means ``injured'' rather than ``off-season'' or ``on international duty''.
+\item \textbf{The baseline is not zero.} Injuries are seasonal; a model that only knows the month of the year already beats prevalence. Every result is reported against this calendar baseline.
+\item \textbf{The goal is understanding, not a leaderboard.} Ablations, player-grouped validation and calibration matter more than the last point of PR-AUC.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.42cm]
+\node[gbox] (scrape) {\textbf{Scraping}\\[-1pt]\scriptsize all.rugby player pages};
+\node[box, right=of scrape] (clean) {\textbf{Appearances}\\[-1pt]\scriptsize 38{,}177 rows\\[-2pt]\scriptsize 696 players};
+\node[wbox, right=of clean] (target) {\textbf{Target v2b}\\[-1pt]\scriptsize club matches\\[-2pt]\scriptsize missed};
+\node[box, right=of target] (feat) {\textbf{Features}\\[-1pt]\scriptsize daily series,\\[-2pt]\scriptsize 5 groups};
+\node[box, right=of feat] (eval) {\textbf{Evaluation}\\[-1pt]\scriptsize rolling origin,\\[-2pt]\scriptsize purged};
+\draw[arr] (scrape) -- (clean);
+\draw[arr] (clean) -- (target);
+\draw[arr] (target) -- (feat);
+\draw[arr] (feat) -- (eval);
+\node[lbl, below=0.25cm of clean] (n1) {competition levels,\\international flags};
+\node[lbl, below=0.25cm of target] (n2) {manual validation\\(sampled positives)};
+\node[lbl, below=0.25cm of feat] (n3) {28 features in\\5 groups};
+\node[lbl, below=0.25cm of eval] (n4) {ablations, bootstrap,\\calibration, SHAP};
+\foreach \a/\b in {clean/n1,target/n2,feat/n3,eval/n4} \draw[rule, thick] (\a.south) -- (\b.north);
+\end{tikzpicture}
+\caption{Project pipeline. The orange step (target construction) is where most of the methodological effort went.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Data}
+\label{sec:data}
+
+Player pages from \texttt{all.rugby} were scraped for every player listed in a Top~14 squad. Each page gives the list of matches played (date, competition, teams, minutes) and, when available, height, weight and position.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lr@{\hspace{1.5cm}}lr@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Coverage}} & \multicolumn{2}{l@{}}{\textbf{Appearances by competition}}\\
+\midrule
+Players scraped & 696 & Top 14 & 18{,}117 \\
+Players with no parsable match & 268 & Pro D2 & 4{,}712 \\
+Players with $\geq$10 matches & 354 & Champions Cup & 3{,}120 \\
+Heights / weights available & 474 / 525 & Premiership & 2{,}721 \\
+Appearances & 38{,}177 & Super Rugby & 1{,}873 \\
+Period & 07/2013 -- 10/2026 & Challenge Cup & 1{,}537 \\
+ & & Internationals & $\approx$3{,}000 \\
+ & & Other & $\approx$3{,}100 \\
+\bottomrule
+\end{tabular}
+\caption{Scraped data. A third of the listed players have no usable history (mostly academy players); biometrics are missing for a quarter of players and are kept as missing values rather than imputed upstream.}
+\label{tab:data}
+\end{table}
+
+Two limits of the source matter for interpretation. First, the data only covers \emph{appearances}: training load, injuries in training and medical information are invisible. Second, coverage is uneven across leagues, so a player's history before joining the Top~14 may be partial. We also tried the \texttt{rugbypy} package (8{,}066 matches since 2022) but it does not go back far enough to support a multi-season evaluation, so it was not used for modelling.
+
+\section{Defining an injury from absences}
+\label{sec:target}
+
+\subsection{First attempt: a gap in days (v1)}
+
+The initial label flagged a match as followed by an injury if the player's next appearance came 28 or more days later. This is the label the first models in the project were trained on. On inspection it has three problems:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Off-season gaps.} Every summer produces a gap of 6--10 weeks for every player. The label mostly learns the calendar.
+\item \textbf{International windows.} Players selected for the Six Nations or autumn tests disappear from club sheets for weeks without being injured, and conversely non-selected players keep playing.
+\item \textbf{Reproducibility.} The saved CSV contained 2{,}803 positives (gap of 28--60 days) while the notebook printed 4{,}403 (gap of 22--90 days): two different definitions had been mixed.
+\end{itemize}
+With this label, the best model of the initial benchmark (XGBoost, PR-AUC 0.111, ROC 0.600 on 2024--25) was barely above a month-of-year baseline (PR-AUC 0.106, ROC 0.593). In other words, the first model was mostly predicting the season.
+
+\subsection{Second attempt: days minus off-season (v2a)}
+
+Removing the overlap with a fixed off-season window (25 June -- 20 August) made things worse: 16.4\% of matches became positives, because Super Rugby players, teams eliminated early and late-season transfers all have calendars that do not match a fixed window. This version was abandoned.
+
+\subsection{Final label: club matches missed (v2b)}
+
+The key change is to count \emph{matches} rather than days. For each club and season, we reconstruct the fixture list from the appearances of all the other tracked players of that club. A player's absence is then the number of his club's matches that took place between two of his appearances (\cref{fig:target}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.8cm, y=0.8cm]
+\draw[rule, line width=1pt] (0,0) -- (17,0);
+\node[font=\scriptsize, text=ink2, anchor=east] at (-0.2,0.9) {club fixtures};
+\node[font=\scriptsize, text=ink2, anchor=east] at (-0.2,0) {player};
+\foreach \x in {1,2.5,4,5.5,7,8.5,10,11.5,13,14.5,16} {
+  \fill[ink2] (\x,0.9) circle (2.4pt);
+}
+\foreach \x in {1,2.5,4} { \fill[accent] (\x,0) circle (3.6pt); }
+\foreach \x in {13,14.5,16} { \fill[accent] (\x,0) circle (3.6pt); }
+\foreach \x in {5.5,7,8.5,10,11.5} { \draw[warm, thick] (\x,0) circle (3.6pt); }
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, warm]
+  (5.2,-0.45) -- (11.8,-0.45) node[midway, below=6pt, font=\small, text=warm] {5 club matches missed};
+\node[font=\scriptsize, text=accent, above=3pt] at (4,0.1) {match $t$};
+\node[font=\scriptsize, text=accent, above=3pt] at (13,0.1) {return};
+\draw[arr, accent] (4,1.55) to[bend left=12] node[above, font=\scriptsize, text=ink] {$y_t = 1$: the next appearance is an injury return} (13,1.55);
+\end{tikzpicture}
+\caption{Club-matches-missed label. Club fixtures (grey) are reconstructed from teammates' appearances. A match $t$ is labelled positive when the player's next appearance follows a run of missed club matches that passes the filters of \cref{tab:labels}.}
+\label{fig:target}
+\end{figure}
+
+\noindent Several filters make the label usable:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Reliability:} a club-season is used only if at least 3 other tracked players appear in it (72.6\% of rows).
+\item \textbf{Broad definition:} between 3 and 40 club matches missed (longer runs are transfers, loans or retirements).
+\item \textbf{International excuse:} if the player has an international cap that season, an absence of up to 6 club matches starting in an international window (Oct--Nov, Jan--Mar) is not counted as an injury.
+\item \textbf{Strict definition:} at least 5 club matches missed and no international match in the 21 days before the absence.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lllS[table-format=4.0]S[table-format=2.1]@{}}
+\toprule
+Version & Unit & Rule & {Positives} & {Rate (\%)} \\
+\midrule
+v1 & days & next appearance $\geq$28 days later & 2803 & 7.4 \\
+v2a & days & same, minus off-season overlap & 6268 & 16.4 \\
+v2b broad & club matches & 3--40 missed, international excuse & 2652 & 9.6 \\
+v2b strict & club matches & $\geq$5 missed, no recent international & 1206 & 4.4 \\
+\bottomrule
+\end{tabular}
+\caption{Successive target definitions. v2b broad is the main label; v2b strict is used as a sensitivity check. Rates for v2b are computed on reliable club-seasons.}
+\label{tab:labels}
+\end{table}
+
+\subsection{Manual validation}
+
+To estimate how often a positive label is a real injury, 100 positive cases were sampled at random; 40 of them were searched in press reports and club communications. Only 12 could be resolved either way; the other 28 had no public trace (typical for squad rotation and minor injuries).
+
+\keyresult{Of the 12 verifiable cases, 4 were confirmed injuries (33\%, Wilson 95\% CI 14\%--61\%). The 8 others were rotation, non-selection or long international duty. The label is therefore a mix of injuries and selection decisions, and every result below should be read as \emph{``predicting an unexplained absence of several club matches''}, of which injuries are a sizeable but uncertain share.}
+
+\noindent This is the most important limitation of the study, and it is the reason why the strict label is reported alongside the broad one: if the signal were only selection noise, tightening the definition should not make it stronger.
+
+\section{Features}
+\label{sec:features}
+
+All features are computed for match $t$ using information available at the end of match $t$, from a daily series of minutes played. The prediction is a \emph{post-match} risk: ``given what we know after this match, will the next appearance be an injury return?''
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{2.2cm}p{9.4cm}r@{}}
+\toprule
+Group & Features & Count \\
+\midrule
+Load & minutes in match $t$, days since previous match, minutes over 7 and 28 days, EWMA (span 7 and 28), \acwr{} $= L_7 / (L_{28}/4 + 1)$ and its EWMA version, matches in 14 and 28 days, season minutes and matches & 12 \\
+History & club matches missed before match $t$, return-match flag, absences in the previous 365 days, days and matches since last return, career matches and career length in days & 7 \\
+Biometrics & position, height, weight, BMI (NaN kept) & 4 \\
+Calendar & month, week of season & 2 \\
+Context & international match, play-off match, competition level & 3 \\
+\bottomrule
+\end{tabular}
+\caption{The 28 features, in the five groups used for the ablations. Season exposure is counted as load; career exposure as history.}
+\label{tab:features}
+\end{table}
+
+\noindent Design choices worth noting: missing biometrics are not imputed before modelling (XGBoost handles NaN natively; the logistic regression uses median imputation plus a missing indicator), and the \acwr{} denominator includes a $+1$ to avoid division by zero for players returning from a long break, which would otherwise create extreme values exactly where the label is positive.
+
+\section{Evaluation protocol}
+\label{sec:protocol}
+
+\paragraph{Rolling origin with purge.} Each season from 2019--20 to 2025--26 is a test fold. The model is trained on all earlier seasons, and training rows whose \emph{next} match falls after the start of the test season are removed, since their label depends on test-period information. Predictions of the 7 folds are pooled for the main metrics.
+
+\paragraph{Metrics.} With a 10\% positive rate, ROC-AUC is optimistic; the primary metric is PR-AUC (average precision), reported with its \emph{lift} over prevalence. Brier score measures calibration.
+
+\paragraph{Uncertainty.} Confidence intervals come from a bootstrap over \emph{players} (500 resamples), since rows of the same player are not independent.
+
+\paragraph{Baselines and models.} (i) Prevalence; (ii) a calendar baseline: smoothed injury rate by month from the training seasons (shrinkage $k=50$ toward prevalence); (iii) logistic regression on all features ($C=0.5$); (iv) XGBoost (300 trees, depth 4, learning rate 0.03, subsampling 0.8, \texttt{min\_child\_weight} 5) trained on each feature group alone and on all features.
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lS[table-format=1.3]S[table-format=1.2]S[table-format=1.3]S[table-format=1.4]@{}}
+\toprule
+Model & {PR-AUC} & {Lift} & {ROC-AUC} & {Brier} \\
+\midrule
+Prevalence & 0.103 & 1.03 & 0.511 & 0.0904 \\
+Calendar baseline & 0.115 & 1.15 & 0.542 & 0.0902 \\
+\midrule
+XGB calendar only & 0.122 & 1.21 & 0.544 & {--} \\
+XGB biometrics only & 0.131 & 1.31 & 0.573 & {--} \\
+XGB load only & 0.143 & 1.42 & 0.590 & 0.0896 \\
+XGB history only & 0.162 & 1.62 & 0.607 & {--} \\
+XGB all but calendar & 0.166 & 1.65 & 0.615 & {--} \\
+\midrule
+Logistic regression (all) & 0.169 & 1.68 & 0.630 & 0.0885 \\
+\textbf{XGB all} & \bfseries 0.170 & \bfseries 1.70 & 0.624 & \bfseries 0.0884 \\
+\bottomrule
+\end{tabular}
+\caption{Pooled out-of-time results over the seven test seasons (v2b broad label). Season-to-season standard deviation of PR-AUC is about 0.017.}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/ablation.pdf}
+\caption{PR-AUC with 95\% player-bootstrap intervals. History alone carries most of the signal; adding load and biometrics gives a modest further gain. The difference between XGB all and the calendar baseline is $+0.055$ $[+0.042, +0.072]$; load alone vs.\ calendar is $[+0.017, +0.039]$.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{The model beats the calendar, consistently.} XGBoost on all features beats the calendar baseline in each of the seven test seasons (\cref{fig:season}), with a pooled lift of 1.70 against 1.15. The confidence interval on the difference excludes zero by a wide margin.
+
+\paragraph{A linear model is almost as good.} Logistic regression reaches 0.169, within noise of XGBoost. The signal is mostly monotone (more history of injury, less experience, more recent load $\Rightarrow$ more risk); there is little non-linear structure for boosting to exploit.
+
+\paragraph{Load alone is weaker than history alone.} Recent workload, the standard focus of the literature, gives a lift of 1.42; injury history and career exposure give 1.62. \Cref{sec:what} examines why.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/per_season.pdf}
+\caption{PR-AUC per test season. The full model is above the calendar baseline every season; load alone is close to the full model in early seasons and falls behind later, when more history is available.}
+\label{fig:season}
+\end{figure}
+
+\paragraph{Robustness to the label.} If the signal were only selection noise, a stricter label should weaken it. The opposite happens: with the strict label (4.4\% positives), the lift of XGB all rises from 1.70 to 2.46 and ROC-AUC from 0.62 to 0.68; load alone goes from 1.42 to 1.78, while the calendar baseline stays flat (1.15 $\to$ 1.12). The features are more predictive of long, unexplained absences, which are more likely to be injuries.
+
+\paragraph{Seen vs.\ unseen players.} A random K-fold split puts the same player in train and test. \Cref{fig:group} compares it with GroupKFold by player. Biometrics collapse from 0.160 to 0.100 (prevalence level): with a random split, height and weight act as a player identifier and the model memorises which players are often absent. Load features are almost unaffected (0.144 vs.\ 0.140), which shows that they carry a signal that transfers across players. The rolling-origin protocol used for the main results mixes returning and new players, so biometrics there are partly an identity signal too; this is why they are kept but not interpreted as risk factors.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/seen_unseen.pdf}
+\caption{PR-AUC with a random split (seen players) and a player-grouped split (unseen players). The biometrics signal is almost entirely player identity.}
+\label{fig:group}
+\end{figure}
+
+\section{What does the model actually predict?}
+\label{sec:what}
+
+\subsection{Feature attributions}
+
+Native XGBoost SHAP contributions, aggregated by group on the 2025 test season, give the following shares of mean absolute contribution: history 41.7\%, load 30.1\%, biometrics 13.2\%, calendar 10.3\%, context 4.6\%. The top individual features are career matches, season minutes, career length, season matches and week of season. The model is first of all a model of \emph{who} the player is in his career, then of how much he has played recently.
+
+\subsection{Injury history and experience}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/history.pdf}
+\caption{Observed rate of the label by time since the last injury return (left) and by career length (right). Dashed line: overall rate.}
+\label{fig:history}
+\end{figure}
+
+Two gradients stand out (\cref{fig:history}). The risk is 15\% on a return match and falls to 6.7\% after 10 matches: re-injury, or a cautious management of returning players, is the strongest single signal. Young players with at most 20 career matches have an 18.9\% rate, against about 7\% for experienced players. For them, part of the ``absence'' is certainly selection rather than injury, which is consistent with the manual validation.
+
+\subsection{Is the \acwr{} effect real?}
+
+The \acwr{} literature predicts that spikes in acute load relative to chronic load increase risk. In our data the top two \acwr{} octiles do show higher rates (11.2\% and 13.5\%, against 8--9\% elsewhere). But the median number of matches since the last return in the top octile is 0: a high \acwr{} mostly flags \emph{players who just came back}, whose chronic load is low after weeks out.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/acwr.pdf}
+\caption{Label rate by \acwr{} octile (Wilson 95\% intervals). Orange: all rows. Blue: settled players only ($\geq$5 matches since the last return, 65\% of rows). The rise at high \acwr{} is much weaker once recent returns are removed.}
+\label{fig:acwr}
+\end{figure}
+
+\keyresult{Restricted to settled players, the top \acwr{} octile has a rate of 10.2\% vs.\ 7.2--9.1\% elsewhere, with overlapping intervals. Most of the apparent \acwr{} effect is a re-injury effect in disguise. A residual load effect may exist, but match-only data cannot separate it cleanly.}
+
+\section{What did not work}
+\label{sec:failed}
+
+Following the course guidance, approaches that failed are reported because they shaped the final design.
+\begin{itemize}[leftmargin=*]
+\item \textbf{The day-gap label (v1).} Its benchmark (LightGBM 0.109, CatBoost 0.107, Random Forest 0.099, SVM 0.082 PR-AUC) looked like a model comparison but was a calendar comparison: all models were within noise of the month baseline. In addition, the acute load feature was zero in 62\% of rows, because it was computed on a 7-day window that rarely contains a match.
+\item \textbf{Off-season correction (v2a).} Correcting days rather than counting matches produced a 16\% positive rate driven by non-French calendars.
+\item \textbf{Class weighting.} \texttt{scale\_pos\_weight} did not improve ranking (PR-AUC 0.175 vs.\ 0.181 on 2025) and destroyed calibration (Brier 0.200 vs.\ 0.094, \cref{fig:calib}). A ``50\%'' weighted prediction corresponds to an observed rate of about 13\%.
+\item \textbf{Biometrics.} Promising under random splits, uninformative for unseen players (\cref{fig:group}).
+\item \textbf{External match data.} \texttt{rugbypy} only covers 2022 onward, too short for a multi-season rolling evaluation.
+\end{itemize}
+
+\section{Realistic use}
+\label{sec:use}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[c]{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/calibration.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.54\linewidth}
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & Top & Prec. & Recall & Lift \\
+\midrule
+XGB all & 5\% & 25.6\% & 12.8\% & 2.56 \\
+ & 10\% & 20.9\% & 20.9\% & 2.08 \\
+ & 20\% & 17.3\% & 34.5\% & 1.72 \\
+\midrule
+XGB load & 5\% & 18.2\% & 9.1\% & 1.82 \\
+Calendar & 5\% & 13.1\% & 14.8\% & 1.31 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Left: reliability diagram on the 2025 test season; the unweighted model is close to calibrated, the weighted one is not. Right: precision and recall when flagging the top $k\%$ of player-matches by predicted risk.}
+\label{fig:calib}
+\end{figure}
+
+\noindent The useful output of the model is a ranking. Flagging the 5\% highest-risk player-matches yields a group in which one in four players is out after the next match, 2.6 times the base rate. It also means that three flagged players in four are false alarms, and that 87\% of absences are not flagged. Such a list could support a conversation between analysts and medical staff (``who should we look at this week?''), not a decision about an individual player.
+
+One implementation detail matters for the Streamlit prototype of the project: the dashboard uses the minutes played in match $t$, so the risk it shows is available only after the match. A pre-match version would have to drop or forecast that feature.
+
+\section{Limitations and next steps}
+\label{sec:limits}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Label noise.} With one confirmed injury in three verifiable positives, the study predicts unexplained absences. A labelled injury source (club communications, press scraped systematically) is the most valuable extension.
+\item \textbf{Missing exposure.} Training load, minutes in training and medical data are invisible; match load is a weak proxy for total load.
+\item \textbf{Calendar effects in the label.} World Cups, summer tours and U20 selections are not yet excluded from the target; they could explain part of the remaining selection noise.
+\item \textbf{Coverage.} 268 scraped players have no usable history, and pre-Top~14 careers are partial.
+\item \textbf{Next steps.} Survival models (time to absence) would use the censored structure of the data better than a next-match binary label; a pre-match variant of the features would make the dashboard actionable.
+\end{itemize}
+
+\section{Conclusion}
+
+Public match sheets contain a real but modest signal about upcoming absences. After rebuilding the target around missed club matches, a model using injury history, exposure and recent load ranks players 1.7 times better than chance and clearly better than a seasonal baseline, consistently across seven seasons and more strongly on a stricter label. The analysis also shows what the signal is \emph{not}: biometrics mostly identify players, and the headline \acwr{} effect is largely a re-injury effect. The main lesson of the project is methodological: the first, apparently reasonable label produced a benchmark of models that were all predicting the calendar, and the work that mattered most was on the definition of the target and the evaluation protocol rather than on the choice of algorithm.
+
+\vspace{0.6cm}
+\noindent\textbf{Code and data.} \textcolor{warm}{\textbf{[GitHub link to add]}} --- notebooks \texttt{03\_target\_v2}, \texttt{04\_features\_v2}, \texttt{05\_evaluation} reproduce all numbers in this report; \texttt{CSV/label\_validation\_sample.csv} contains the manual validation.
+
+\end{document}

@@ -1,84 +1,44 @@
-# Project_ML_Injury_Prevention
+# Predicting Top 14 injuries from match sheets
 
-**Modèle prédictif de risque de blessures et retours de blessure pour les joueurs de rugby du Top 14 (2013–2026) basé sur XGBoost et les sciences du sport.**
+Advanced Machine Learning project (DSBA, CentraleSupélec & ESSEC).
 
----
+**Research question:** using only public appearance data, can we rank Top 14 players by their risk of being out injured after their next match, better than a seasonal baseline, and which kinds of information carry that signal?
 
-## Présentation du Projet
+The full write-up is in [`report/main.pdf`](report/main.pdf).
 
-Ce projet a pour objectif de modéliser et de prédire le risque de retour de blessure (*Time-Loss Injury*) chez les joueurs professionnels de rugby du Top 14. 
+## Pipeline
 
-En s'appuyant sur un historique de **11 saisons (2013 à 2026)** et **38 177 logs de matchs**, le modèle évalue l'impact de la fatigue cumulée, de la congestion du calendrier et du profil biométrique du joueur avant chaque rencontre.
+Run the notebooks in this order. Each one reads the CSV files written by the previous steps.
 
----
+| Notebook | Role | Inputs | Outputs |
+|---|---|---|---|
+| `00_rugbypy_exploration.ipynb` | First test of the `rugbypy` package. Abandoned: coverage starts in 2022 only | `rugbypy` API | none |
+| `01_data_collection.ipynb` | Scraping of all.rugby player pages, cleaning, biometrics, gold dataset | all.rugby | `top14_matches_processed.csv`, `top14_gold_players.csv` |
+| `02a_features_v1.ipynb` | First target (gap of 28+ days) and first feature set | processed matches, gold players | `top14_ml_features.csv` |
+| `02b_training_v1.ipynb` | First benchmark (XGBoost, LightGBM, CatBoost, RF, SVM) on the v1 target | `top14_ml_features.csv` | none |
+| `03_target_v2.ipynb` | Target v2: club matches missed, reliability filters, strict variant, manual validation sample | processed matches, v1 features (for comparison) | `top14_target_v2.csv`, `label_validation_sample.csv` |
+| `04_features_v2.ipynb` | Features on daily series (load, history, biometrics, calendar, context) | `top14_target_v2.csv`, gold players | `top14_ml_features_v2.csv`, `feature_groups_v2.json` |
+| `05_evaluation.ipynb` | Rolling-origin evaluation, baselines, ablations, bootstrap, GroupKFold, calibration, SHAP | `top14_ml_features_v2.csv` | none |
 
-## Source & Qualité des Données
+Steps 02a and 02b are the first version of the project. They are kept because the report compares v1 and v2: the v1 target mostly captured the off-season and international windows, and its models were close to a month-of-year baseline.
 
-* **Origine des données** : Scraping et nettoyage propriétaire à partir des logs de matchs officiels de `all.rugby` (2013–2026).
-* **Abandon de `rugbypy`** : La librairie `rugbypy` a été écartée en raison de la forte rareté (*missingness*) des statistiques d'impacts détaillés (plaquages, rucks) sur le Top 14 historique.
-* **Intégrité scientifique** : **0 % de données synthétiques / imputation**. Seules les données réelles vérifiées et les biométries extraites des fiches joueurs (*Gold Profiles*) sont conservées.
+## Other files
 
----
+- `app.py`: Streamlit dashboard on the v2 model (`streamlit run app.py`). It shows a post-match risk for the 2025/26 season, ranked against the season, with SHAP contributions.
+- `report/`: LaTeX source, figures and PDF. `report/figs.py` regenerates the figures from `CSV/top14_ml_features_v2.csv`.
+- `CSV/label_validation_sample.csv`: 100 sampled positives, 40 checked manually against press reports.
 
-## Définition de la Cible (`is_injury_return`)
+## Main results (v2 target, seasons 2019/20 to 2025/26)
 
-La variable cible $Y$ est définie selon les critères internationaux du *Time-Loss Injury* :
-* **Définition** : Match de reprise officiel ($Y=1$) faisant suite à une absence clinique réelle pour blessure.
-* **Fenêtre d'arrêt retenue** : Entre **21 et 300 jours d'absence effectifs**.
-* **Correction des biais (Faux Positifs)** :
-  * **Trêve estivale** : Déduction automatique d'un forfait de 60 jours pour les arrêts à cheval sur juillet/août afin de ne pas confondre pause inter-saison et blessure.
-  * **Rotations tactiques** : Exclusions des arrêts de moins de 21 jours.
-  * **Blessures graves** : Intégration des indisponibilités de longue durée (jusqu'à 10 mois / croisés, Achille).
+| Model | PR-AUC | Lift | ROC-AUC |
+|---|---|---|---|
+| Prevalence | 0.103 | 1.03 | 0.51 |
+| Calendar baseline | 0.115 | 1.15 | 0.54 |
+| XGBoost, load only | 0.143 | 1.42 | 0.59 |
+| XGBoost, history only | 0.162 | 1.62 | 0.61 |
+| Logistic regression, all features | 0.169 | 1.68 | 0.63 |
+| XGBoost, all features | 0.170 | 1.70 | 0.62 |
 
----
+## Requirements
 
-## Feature Engineering (Sciences du Sport & Machine Learning)
-
-Le jeu de données comprend **26 variables prédictives** réparties en 4 catégories fondamentales :
-
-### 1. Charge Exp. & Décroissance Physiologique (EWMA)
-* `ewma_acute_7d` : Fatigue immédiate sur 7 jours avec pondération exponentielle.
-* `ewma_chronic_28d` : Capacité physique sur 28 jours avec lissage physiologique.
-* `acwr_ewma` : Ratio *Acute:Chronic Workload Ratio* basé sur l'EWMA (évite les artefacts à zéro lors des reprises).
-
-### 2. Charge Rolling Classique & Congestion
-* `acute_workload_7d` / `chronic_workload_28d` / `acwr` : Métriques de charge classiques.
-* `minutes_last_14d` : Indicateur de congestion de calendrier à très court terme.
-* `minutes_last_30d` / `minutes_last_60d` : Trajectoire du volume de jeu sur 1 et 2 mois.
-* `matches_count_30d` : Nombre de feuilles de match enchaînées sur 30 jours.
-
-### 3. Rythme & Contexte
-* `days_since_last_match` : Jours de récupération écoulés depuis la dernière apparition.
-* `minutes_played` : Temps de jeu sur le match.
-* `match_month` : Prise en compte de la saisonnalité (état des terrains, météo).
-
-### 4. Biométrie Réelle & Morphologie
-* `height_cm` / `weight_kg` : Taille et poids réels issus des profils validés.
-* `bmi` : Indice de masse corporelle ($\frac{\text{poids}}{\text{taille}^2}$) traduisant l'intensité des impacts.
-* `position` : Poste du joueur (contraintes physiques et sollicitations spécifiques).
-
----
-
-## Stratégie de Validation & Modélisation
-
-* **Algorithme** : XGBoost Classifier.
-* **Découpage temporel strict (Anti-Data Leakage)** :
-  * **Train Set** : Juillet 2013 à Juin 2024 (~80 % des données / 11 saisons d'apprentissage).
-  * **Test Set** : Juillet 2024 à Octobre 2026 (~20 % des données / 2 saisons de validation en conditions réelles).
-* **Gestion de l'imbalancement** : Optimisation du paramètre `scale_pos_weight` pour refléter la prévalence réelle des retours de blessure (~11,5 %).
-* **Métriques de performance** : ROC-AUC score, PR-AUC (Precision-Recall AUC) et matrice de confusion.
-
----
-
-## Structure du Projet
-
-```text
-├── CSV/
-│   ├── top14_matches_processed.csv   # Logs de matchs nettoyés
-│   ├── top14_gold_players.csv        # Profils biométriques vérifiés
-│   └── top14_ml_features.csv         # Matrice de 26 variables prédictives
-├── notebooks/
-│   ├── 01_data_cleaning.ipynb        # Nettoyage et validation des données
-│   ├── 02_feature_engineering.ipynb   # Calcul de l'ACWR, EWMA et IMC
-│   └── 03_model_training.ipynb       # Entraînement et évaluation XGBoost
-└── README.md
+Python 3.10+, `pandas`, `numpy`, `scikit-learn`, `xgboost`, `matplotlib`, `requests`, `beautifulsoup4`, `lxml`, `tqdm`, `streamlit`, `plotly`. The v1 benchmark also uses `lightgbm`, `catboost` and `shap`.

@@ -1,0 +1,40 @@
+{
+  "calendar": [
+    "month",
+    "season_week"
+  ],
+  "load": [
+    "minutes_played",
+    "days_since_prev",
+    "load_7d",
+    "load_28d",
+    "acwr",
+    "ewma_7d",
+    "ewma_28d",
+    "acwr_ewma",
+    "matches_14d",
+    "matches_28d",
+    "season_minutes",
+    "season_matches"
+  ],
+  "history": [
+    "missed_before",
+    "is_return_match",
+    "injuries_365d",
+    "days_since_last_return",
+    "matches_since_return",
+    "career_matches",
+    "career_days"
+  ],
+  "context": [
+    "is_international_match",
+    "is_playoff",
+    "comp_level"
+  ],
+  "bio": [
+    "position",
+    "height_cm",
+    "weight_kg",
+    "bmi"
+  ]
+}
