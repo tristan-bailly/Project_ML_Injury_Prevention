@@ -34,10 +34,10 @@ Steps 02a and 02b are the first version of the project. They are kept because th
 |---|---|---|---|
 | Prevalence | 0.103 | 1.03 | 0.51 |
 | Calendar baseline | 0.115 | 1.15 | 0.54 |
-| XGBoost, load only | 0.143 | 1.42 | 0.59 |
+| XGBoost, load only | 0.141 | 1.41 | 0.59 |
 | XGBoost, history only | 0.162 | 1.62 | 0.61 |
 | Logistic regression, all features | 0.169 | 1.68 | 0.63 |
-| XGBoost, all features | 0.170 | 1.70 | 0.62 |
+| XGBoost, all features | 0.169 | 1.68 | 0.62 |
 
 ## Requirements
 

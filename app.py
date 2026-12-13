@@ -124,5 +124,5 @@ else:
 st.sidebar.markdown("---")
 st.sidebar.caption(
     f"Season base rate: {base_rate:.1%}. In evaluation, the top 5% of player-matches had a precision of "
-    "about 26% (lift 2.6). Use as a watch-list, not as an individual diagnosis."
+    "about 25% (lift 2.5). Use as a watch-list, not as an individual diagnosis."
 )
